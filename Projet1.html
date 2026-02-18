@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body onload="viewUser()">
+    Search<input type="text" id="search" />
+    <button id="buttonSearch">Add</button>
+
+    <br /><br />
+    <div id="userList"></div>
+
+    <style>
+      body {
+        font-family: Arial;
+        background-color: #f5f5f5;
+      }
+
+      #userList {
+        max-width: 600px;
+        margin: 20px auto;
+      }
+
+      #userList > div {
+        background: #fff;
+        border: 1px solid #ddd;
+        padding: 12px;
+        margin-bottom: 12px;
+        border-radius: 6px;
+      }
+
+      label {
+        font-weight: bold;
+        margin-right: 5px;
+      }
+
+      input {
+        margin-right: 10px;
+        padding: 4px;
+      }
+
+      button {
+        margin-right: 6px;
+        padding: 5px 10px;
+        cursor: pointer;
+      }
+
+      .other-info {
+        background: #f9f9f9;
+        border: 1px solid #ccc;
+        padding: 8px;
+        margin-top: 8px;
+        border-radius: 6px;
+        font-size: 14px;
+        max-height: 500px;
+      }
+
+      #userList > div.active-user {
+        background-color: orange;
+      }
+      #userList > div.active-user *{
+        background-color: orange;
+      }
+    </style>
+
+    <script>
+      const urlLinkUsers = "https://jsonplaceholder.typicode.com/users";
+
+      const urlLinkPosts = "https://jsonplaceholder.typicode.com/posts";
+
+      const urlLinkTodos = "https://jsonplaceholder.typicode.com/todos";
+
+      let allUsers = [];
+
+
+
+      async function viewUser() {
+        const userlist = document.getElementById("userList");
+
+        const response = await fetch(urlLinkUsers);
+        const data = await response.json();
+
+        allUsers = data;
+
+        for (let i = 0; i < data.length; i++) {
+          const user = data[i];
+
+          const container = createUser(user);
+
+          userlist.appendChild(container);
+        }
+      }
+
+      function createUser(username) {
+        const div = document.createElement("div");
+        const id = document.createElement("label");
+
+        id.innerText = "id:" + username.id;
+
+        const inputname = document.createElement("input");
+        const inputemail = document.createElement("input");
+
+        inputname.type = "text";
+        inputname.value = username.name;
+        inputemail.type = "email";
+        inputemail.value = username.email;
+
+        const labelName = document.createElement("label");
+        labelName.innerText = " " + "Name:";
+
+        const labelName2 = document.createElement("label");
+        labelName2.innerText = " " + "email:";
+
+        const btnother = document.createElement("button");
+        btnother.innerText = "Other Data";
+        const info = document.createElement("div");
+        info.style.display = "none";
+        info.className = "other-info";
+
+        btnother.addEventListener("mouseenter", () => {
+          info.innerHTML = `
+        <p><strong>Street:</strong> ${username.address.street}</p>
+        <p><strong>Suite:</strong> ${username.address.suite}</p>
+          <p><strong>City:</strong> ${username.address.city}</p>
+  `;
+          info.style.display = "block";
+        });
+
+        btnother.addEventListener("click", () => {
+          info.style.display = "none";
+        });
+
+        const btupdate = document.createElement("button");
+        btupdate.innerText = "Update";
+
+        const btndelete = document.createElement("button");
+        btndelete.innerText = "Delete";
+
+        btndelete.addEventListener("click", () => {
+          div.remove();
+
+          allUsers = allUsers.filter((user) => user.id !== username.id);
+          alert(`the data ${username.id} has been deleted`);
+        });
+
+        div.appendChild(id);
+        div.appendChild(labelName);
+        div.appendChild(inputname);
+
+        div.appendChild(labelName2);
+
+        div.appendChild(inputemail);
+
+        const br1 = document.createElement("br");
+        const br2 = document.createElement("br");
+        div.appendChild(br1);
+        div.appendChild(br2);
+
+        div.appendChild(btnother);
+        div.appendChild(btupdate);
+        div.appendChild(btndelete);
+        div.appendChild(info);
+
+        btupdate.addEventListener("click", () => {
+          const newName = inputname.value;
+          const newEmail = inputemail.value;
+
+          updateUser(username, newName, newEmail);
+        });
+
+        id.addEventListener("click", (event) => {
+        const label = event.target
+          console.log(label,label.parentNode)
+
+        label.parentNode.classList.toggle("active-user");
+
+
+        });
+
+        return div;
+      }
+
+      const btnSearch = document.getElementById("buttonSearch");
+
+      const searchInput = document.getElementById("search");
+
+      searchInput.addEventListener("keyup", () => {
+        const word = searchInput.value.toLowerCase();
+
+        const filtered = allUsers.filter((user) => {
+          return (
+            user.name.toLowerCase().includes(word) ||
+            user.email.toLowerCase().includes(word)
+          );
+        });
+
+        const userList = document.getElementById("userList");
+
+        userList.innerHTML = "";
+
+        for (let i = 0; i < filtered.length; i++) {
+          const container = createUser(filtered[i]);
+          userList.appendChild(container);
+        }
+      });
+
+      function updateUser(user, newName, newEmail) {
+        user.name = newName;
+        user.email = newEmail;
+
+        alert(
+          `User updated to : Name: ${user.name} Email: ${user.email} successfully `,
+        );
+      }
+    </script>
+  </body>
+</html>
